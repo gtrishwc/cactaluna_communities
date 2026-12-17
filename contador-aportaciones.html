@@ -56,6 +56,18 @@
     .deadline { display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:19px;padding-top:17px;border-top:1px solid var(--line); }
     .deadline span:first-child { color:var(--muted);font-size:13px; }
     .deadline strong { color:var(--navy);font-size:14px; }
+    .payment-panel { margin-top:18px; }
+    .payment-panel h2 { margin:0 0 8px;color:var(--navy);font-size:21px; }
+    .payment-intro { margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55; }
+    .bank-detail { background:#F7F8FA;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px; }
+    .bank-label { display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px; }
+    .bank-value { color:var(--navy);font-size:clamp(17px,3.5vw,21px);font-weight:800;overflow-wrap:anywhere; }
+    .copy-button { margin-top:12px;border:0;border-radius:8px;background:var(--navy);color:white;padding:11px 15px;font-weight:700;font-size:13px;cursor:pointer; }
+    .copy-button:focus-visible, .contact-link:focus-visible { outline:3px solid var(--gold);outline-offset:3px; }
+    .payment-note { margin-top:16px;padding:17px 18px;background:#FBF8F0;border-left:4px solid var(--gold);border-radius:8px;color:#465365;font-size:14px;line-height:1.6; }
+    .payment-note strong { color:var(--navy); }
+    .contact-link { color:var(--navy);font-weight:800;text-decoration:underline;white-space:nowrap; }
+    #copy-status { min-height:18px;margin-top:7px;color:var(--muted);font-size:12px; }
     footer { text-align:center;color:var(--muted);font-size:12px;line-height:1.6;padding:0 18px 28px; }
     #status { margin-top:14px;font-size:12px;color:var(--muted);text-align:center; }
     #status.error { color:#A33A32; }
@@ -66,6 +78,8 @@
       .stats { gap:10px; }
       .stat { padding:17px 14px; }
       .value { font-size:27px; }
+      .bank-detail { padding:14px; }
+      .payment-panel h2 { font-size:19px; }
     }
   </style>
 </head>
@@ -82,7 +96,6 @@
     <section class="panel" aria-live="polite">
       <div class="section-label">Resumen de aportaciones</div>
       <div class="stats">
-        
         <div class="stat">
           <div class="label">Aportaciones registradas</div>
           <div class="value" id="payments">15</div>
@@ -117,6 +130,34 @@
       <div id="status">Consultando información…</div>
       <div class="updated" id="updated"></div>
     </section>
+
+    <section class="panel payment-panel" aria-labelledby="payment-title">
+      <h2 id="payment-title">¿Cómo realizar tu aportación?</h2>
+      <p class="payment-intro">Puedes realizar tu aportación mediante transferencia bancaria con los siguientes datos:</p>
+
+      <div class="bank-detail">
+        <span class="bank-label">Cuenta para transferencia</span>
+        <div class="bank-value" id="bank-account">730969300006869369</div>
+        <button class="copy-button" type="button" onclick="copiarCuenta()">Copiar número de cuenta</button>
+        <div id="copy-status" aria-live="polite"></div>
+      </div>
+
+      <div class="bank-detail">
+        <span class="bank-label">A nombre de</span>
+        <div class="bank-value">Christian Chávez</div>
+      </div>
+
+      <div class="payment-note">
+        <strong>Después de realizar tu pago, envía tu comprobante por mensaje directo al</strong>
+        <a class="contact-link" href="https://wa.me/526453319616" target="_blank" rel="noopener noreferrer">645 331 9616</a>.
+        <p style="margin:10px 0 7px;">Incluye estos datos para identificar y registrar tu aportación:</p>
+        <ol style="margin:0;padding-left:22px;line-height:1.8;">
+          <li><strong>Nombre completo.</strong></li>
+          <li><strong>Dirección:</strong> calle y número de casa.</li>
+          <li><strong>Etapa:</strong> Etapa 1.</li>
+        </ol>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -140,13 +181,11 @@
 
         const pagos = Number(data.pagos) || 0;
         const aportacion = Number(data.aportacion) || 120;
-        const total = Number(data.total);
         const casas = Number(data.casas) || 427;
         const porcentaje = casas > 0 ? (pagos / casas) * 100 : 0;
 
         document.getElementById("payments").textContent = pagos.toLocaleString("es-MX");
         document.getElementById("amount").textContent = money(aportacion);
-        document.getElementById("total").textContent = money(Number.isFinite(total) ? total : pagos * aportacion);
         document.getElementById("homes").textContent = casas.toLocaleString("es-MX");
         document.getElementById("percent").textContent = porcentaje.toFixed(2) + "%";
         document.getElementById("bar").style.width = Math.min(100, Math.max(0, porcentaje)) + "%";
@@ -158,6 +197,17 @@
       } catch (error) {
         status.textContent = "No fue posible actualizar los datos. Se volverá a intentar automáticamente.";
         status.classList.add("error");
+      }
+    }
+
+    async function copiarCuenta() {
+      const cuenta = document.getElementById("bank-account").textContent.trim();
+      const mensaje = document.getElementById("copy-status");
+      try {
+        await navigator.clipboard.writeText(cuenta);
+        mensaje.textContent = "Número de cuenta copiado.";
+      } catch (error) {
+        mensaje.textContent = "No se pudo copiar automáticamente. Mantén presionado el número para copiarlo.";
       }
     }
 
