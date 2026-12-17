@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243D">
+  <title>Contador de Aportaciones | Real de Palmas Etapa 1</title>
+  <style>
+    :root {
+      --navy:#10243D; --navy2:#183653; --gold:#D8B66A;
+      --gold-dark:#B89445; --ink:#172536; --muted:#667487;
+      --paper:#F4F6F8; --white:#FFFFFF; --line:#E5E9EF;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; background:var(--paper); color:var(--ink);
+      font-family:Arial, Helvetica, sans-serif; min-height:100vh;
+    }
+    .topbar { height:9px; background:var(--gold); }
+    header {
+      background:linear-gradient(135deg,var(--navy),var(--navy2));
+      color:var(--white); padding:42px 20px 76px; text-align:center;
+    }
+    .seal {
+      width:76px;height:76px;border:2px solid var(--gold);border-radius:50%;
+      margin:0 auto 17px;display:flex;align-items:center;justify-content:center;
+      color:var(--gold);font-size:25px;font-weight:700;letter-spacing:1px;
+    }
+    .eyebrow { color:var(--gold);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase; }
+    h1 { margin:10px 0 8px;font-size:clamp(25px,5vw,38px);letter-spacing:1px; }
+    .subtitle { margin:0;color:#E3EAF1;font-size:15px; }
+    main { width:min(920px,calc(100% - 32px));margin:-42px auto 40px;position:relative; }
+    .panel {
+      background:var(--white);border-radius:18px;padding:27px;
+      box-shadow:0 12px 34px rgba(16,36,61,.10);border:1px solid rgba(16,36,61,.06);
+    }
+    .section-label { color:var(--muted);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase; }
+    .stats { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0 25px; }
+    .stat { border-radius:14px;padding:21px;background:#F7F8FA;border:1px solid var(--line); }
+    .stat.primary { background:var(--navy);border-color:var(--navy); }
+    .stat.primary .label { color:#DCE5EF; }
+    .stat.primary .value { color:var(--gold); }
+    .label { color:var(--muted);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase; }
+    .value { color:var(--navy);font-size:clamp(27px,5vw,39px);font-weight:800;margin-top:9px; }
+    .progress-head { display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px; }
+    .progress-number { color:var(--navy);font-size:18px;font-weight:800; }
+    .track { height:13px;background:#E9EDF2;border-radius:20px;overflow:hidden; }
+    .fill { height:100%;width:0;background:linear-gradient(90deg,var(--gold-dark),var(--gold));border-radius:20px;transition:width .4s ease; }
+    .progress-note { color:var(--muted);font-size:12px;line-height:1.5;margin:10px 0 0; }
+    .purpose {
+      margin-top:22px;padding:18px 20px;border-left:4px solid var(--gold);
+      background:#FBF8F0;border-radius:8px;
+    }
+    .purpose strong { display:block;color:var(--navy);font-size:13px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:6px; }
+    .purpose p { margin:0;color:#465365;line-height:1.5;font-size:14px; }
+    .deadline { display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:19px;padding-top:17px;border-top:1px solid var(--line); }
+    .deadline span:first-child { color:var(--muted);font-size:13px; }
+    .deadline strong { color:var(--navy);font-size:14px; }
+    footer { text-align:center;color:var(--muted);font-size:12px;line-height:1.6;padding:0 18px 28px; }
+    #status { margin-top:14px;font-size:12px;color:var(--muted);text-align:center; }
+    #status.error { color:#A33A32; }
+    .updated { color:var(--muted);font-size:11px;margin-top:6px; }
+    @media(max-width:520px) {
+      header { padding:34px 16px 67px; }
+      .panel { padding:20px 17px; }
+      .stats { gap:10px; }
+      .stat { padding:17px 14px; }
+      .value { font-size:27px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"></div>
+  <header>
+    <div class="seal" aria-hidden="true">RP</div>
+    <div class="eyebrow">Real de Palmas</div>
+    <h1>ETAPA 1</h1>
+    <p class="subtitle">Contador de aportaciones vecinales</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-live="polite">
+      <div class="section-label">Resumen de aportaciones</div>
+      <div class="stats">
+        <div class="stat primary">
+          <div class="label">Total recaudado</div>
+          <div class="value" id="total">$1,800</div>
+        </div>
+        <div class="stat">
+          <div class="label">Aportaciones registradas</div>
+          <div class="value" id="payments">15</div>
+        </div>
+        <div class="stat">
+          <div class="label">Aportación por pago</div>
+          <div class="value" id="amount">$120</div>
+        </div>
+        <div class="stat">
+          <div class="label">Viviendas de referencia</div>
+          <div class="value" id="homes">427</div>
+        </div>
+      </div>
+
+      <div class="progress-head">
+        <div class="section-label">Referencia de participación</div>
+        <div class="progress-number" id="percent">3.51%</div>
+      </div>
+      <div class="track" role="progressbar" aria-label="Porcentaje de aportaciones respecto a viviendas de referencia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="3.51" id="progress">
+        <div class="fill" id="bar" style="width:3.51%"></div>
+      </div>
+      <p class="progress-note">Porcentaje calculado comparando el número de aportaciones registradas con 427 viviendas. No representa necesariamente viviendas únicas si una vivienda realiza más de una aportación.</p>
+
+      <div class="purpose">
+        <strong>Destino exclusivo de los recursos</strong>
+        <p>Pago de guardias de seguridad. Este contador no incluye mantenimiento, mejoras, limpieza, reparaciones ni otros gastos.</p>
+      </div>
+      <div class="deadline">
+        <span>Fecha límite de aportaciones</span>
+        <strong>22 de diciembre de 2026</strong>
+      </div>
+      <div id="status">Consultando información…</div>
+      <div class="updated" id="updated"></div>
+    </section>
+  </main>
+
+  <footer>
+    Información de consulta para residentes de Real de Palmas Etapa 1.
+    <br>Los datos se actualizan automáticamente desde el registro central.
+  </footer>
+
+  <script>
+    const DATA_URL = "https://script.google.com/macros/s/AKfycbzJCcWASHWbqEDxPKibB7YljvSXEOR0fScXfp95idgdMRalGCvFOQ2qq6Pfrh354srglw/exec";
+    const money = value => new Intl.NumberFormat("es-MX", {
+      style:"currency", currency:"MXN", maximumFractionDigits:0
+    }).format(value);
+
+    async function actualizarContador() {
+      const status = document.getElementById("status");
+      try {
+        const response = await fetch(DATA_URL + "?t=" + Date.now(), { cache:"no-store" });
+        if (!response.ok) throw new Error("No se pudo consultar el registro.");
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+
+        const pagos = Number(data.pagos) || 0;
+        const aportacion = Number(data.aportacion) || 120;
+        const total = Number(data.total);
+        const casas = Number(data.casas) || 427;
+        const porcentaje = casas > 0 ? (pagos / casas) * 100 : 0;
+
+        document.getElementById("payments").textContent = pagos.toLocaleString("es-MX");
+        document.getElementById("amount").textContent = money(aportacion);
+        document.getElementById("total").textContent = money(Number.isFinite(total) ? total : pagos * aportacion);
+        document.getElementById("homes").textContent = casas.toLocaleString("es-MX");
+        document.getElementById("percent").textContent = porcentaje.toFixed(2) + "%";
+        document.getElementById("bar").style.width = Math.min(100, Math.max(0, porcentaje)) + "%";
+        document.getElementById("progress").setAttribute("aria-valuenow", porcentaje.toFixed(2));
+        status.textContent = "Información actualizada automáticamente.";
+        status.classList.remove("error");
+        document.getElementById("updated").textContent =
+          "Última consulta: " + new Date().toLocaleString("es-MX");
+      } catch (error) {
+        status.textContent = "No fue posible actualizar los datos. Se volverá a intentar automáticamente.";
+        status.classList.add("error");
+      }
+    }
+
+    actualizarContador();
+    setInterval(actualizarContador, 30000);
+  </script>
+</body>
+</html>
